@@ -21,7 +21,7 @@
 
 ## Introduction
 
-**nf-core/eupathpopgen** estimates population-genetic metrics from **microhaplotype** data for eukaryotic pathogens (for example _Plasmodium_). Infections are often polyclonal, so the pipeline focuses on COI, allele frequencies, within-host relatedness, between-host IBD, and per-target summaries using [PGEcore](https://github.com/PlasmoGenEpi/PGEcore) and specialist tools (MOIRE, Dcifer). Microhaplotype data can be supplied in the form of an allele table or a [PMO](https://plasmogenepi.github.io/PMO_Docs/).
+**nf-core/eupathpopgen** estimates COI, allele frequencies, within-host relatedness, between-host IBD, and per-target summaries from **microhaplotype** data for eukaryotic pathogens (for example _Plasmodium_). Infections are often polyclonal, so the pipeline uses [PGEcore](https://github.com/PlasmoGenEpi/PGEcore) and specialist tools ([MOIRE](https://github.com/EPPIcenter/moire), [Dcifer](https://github.com/EPPIcenter/dcifer)). Microhaplotype data can be supplied as an allele table or a [PMO](https://plasmogenepi.github.io/PMO_Docs/).
 
 The scientific methods are Plasmodium-validated; use `-profile plasmodium` for recommended defaults. The pipeline name is pathogen-agnostic so other eukaryotic pathogens can share the same workflow as methods mature.
 
@@ -29,22 +29,16 @@ The scientific methods are Plasmodium-validated; use `-profile plasmodium` for r
 
 ## Pipeline summary
 
-1. Optionally extract an allele table (and population assignment) from `--pmo` ([pmotools-python](https://github.com/PlasmoGenEpi/pmotools-python))
-2. Optionally split the allele table by user-defined populations
-3. Optionally estimate COI. Choice of method between:
-   i. naive method ([PGEcore](https://github.com/PlasmoGenEpi/PGEcore))
-   ii. [moire](https://github.com/EPPIcenter/moire) ([PGEcore wrapper](https://github.com/PlasmoGenEpi/PGEcore))
-4. Optionally estimate allele frequencies and within-host relatedness ([moire](https://github.com/EPPIcenter/moire); single run when needed)
-5. Optionally estimate between-host relatedness / IBD ([Dcifer](https://github.com/EPPIcenter/dcifer))
-6. Optionally generate per-target allele and popgen summaries
-7. Collate software versions with MultiQC
+Input is an allele table or a [PMO](https://plasmogenepi.github.io/PMO_Docs/). An optional population lookup table (`--population_assignment`) maps each specimen to a population label; without it, every specimen is analysed as one population. A PMO is converted to an allele table with [pmotools-python](https://github.com/PlasmoGenEpi/pmotools-python).
+
+COI (naive and/or MOIRE), allele frequencies, within-host relatedness, between-host IBD, and per-target summaries each run only when requested, and at least one must run. MOIRE runs once when it supplies COI, allele frequencies, or within-host relatedness. [MultiQC](https://multiqc.info/) collates software versions and a methods description; it does not summarize the estimate tables.
 
 ## Usage
 
 > [!NOTE]
 > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
-The pipeline accepts either a [Portable Microhaplotype Object (PMO)](https://plasmogenepi.github.io/PMO_Docs/) or an allele table. Optionally a population assignment for multi-population runs.
+The pipeline accepts either a [Portable Microhaplotype Object (PMO)](https://plasmogenepi.github.io/PMO_Docs/) or an allele table. Optionally a population lookup table (`--population_assignment`) for multi-population runs.
 
 Now, you can run the pipeline using a PMO:
 

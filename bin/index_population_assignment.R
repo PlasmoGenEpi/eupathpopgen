@@ -1,5 +1,8 @@
 #!/usr/bin/env Rscript
 
+# Assign each population a stable popidx so per-population files can be
+# labeled from the lookup table (population_index, population).
+
 packagesToLoad <- c("tibble", "dplyr", "readr", "optparse")
 invisible(lapply(packagesToLoad, library, warn.conflicts = FALSE, character.only = TRUE))
 

@@ -17,7 +17,7 @@
                     "exists": true,
                     "pattern": "^\\S+\\.json$",
                     "description": "Path to a Portable Microhaplotype Object (PMO) JSON file.",
-                    "help_text": "Mandatory if `--allele_table` is not set. The pipeline extracts an allele table (and optionally a population assignment) with pmotools. See https://plasmogenepi.github.io/PMO_Docs/.",
+                    "help_text": "Mandatory if `--allele_table` is not set. The pipeline extracts an allele table (and optionally a population lookup table) with pmotools. See https://plasmogenepi.github.io/PMO_Docs/.",
                     "fa_icon": "fas fa-file-code"
                 },
                 "allele_table": {
@@ -37,8 +37,8 @@
                     "schema": "assets/schema_population_map.json",
                     "mimetype": "text/tsv",
                     "pattern": "^\\S+\\.[ct]sv$",
-                    "description": "Path to tab separated file containing population assignment for each specimen_name.",
-                    "help_text": "This file is used to split specimens into separate populations to calculate metrics for each. It has to be tab separated and include columns specimen_name, population. Takes precedence over `--pmo_population_fields`.",
+                    "description": "Path to a population lookup table (TSV of specimen_name and population).",
+                    "help_text": "Maps each specimen to a population label so metrics are calculated per population. Tab separated, with columns specimen_name and population. Takes precedence over `--pmo_population_fields`.",
                     "fa_icon": "fas fa-file-csv"
                 },
                 "population_label": {

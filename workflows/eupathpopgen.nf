@@ -69,6 +69,8 @@ workflow EUPATHPOPGEN {
     def ch_allele_for_tools = ch_allele_table
     def has_population_assignment = params.population_assignment || (params.pmo && params.pmo_population_fields)
 
+    // Stable popidx per population, so per-population tables can be labeled from the lookup table.
+    // Empty lookup when every specimen is one population.
     def ch_lookup = has_population_assignment
         ? ch_population_index_lookup.collect()
         : channel.value([file("${projectDir}/assets/empty_population_index_lookup.tsv")])
@@ -97,8 +99,7 @@ workflow EUPATHPOPGEN {
     }
 
     //
-    // COI: one or more methods (comma-separated --coi_method), unless --skip_coi.
-    // One method: coi_summary with a coi column (no coi_method). Several: wide (coi_<method>).
+    // Validate --coi_method.
     //
     def allowed_coi_methods = ['naive', 'moire']
     def coi_methods = []
@@ -110,7 +111,7 @@ workflow EUPATHPOPGEN {
         }
     }
 
-    // [popidx, coi_method, table(coi_method, specimen_name, coi)]
+    // Standardized COI tables: population index, method, table.
     def ch_coi_by_method = channel.empty()
 
     if ('naive' in coi_methods) {
@@ -267,6 +268,8 @@ workflow EUPATHPOPGEN {
             newLine: true
         )
 
+    // MultiQC writes multiqc/ from software versions, the parameter summary, and the methods description.
+    // It does not summarize estimate tables.
     def ch_multiqc_report = channel.empty()
     if (!params.skip_multiqc) {
         ch_multiqc_files = ch_multiqc_files.mix(ch_collated_versions)
