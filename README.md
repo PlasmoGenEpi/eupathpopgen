@@ -23,18 +23,18 @@
 
 **nf-core/eupathpopgen** estimates COI, allele frequencies, within-host relatedness, between-host IBD, and per-target summaries from **microhaplotype** data for eukaryotic pathogens (for example _Plasmodium_). Infections are often polyclonal, so the pipeline uses [PGEcore](https://github.com/PlasmoGenEpi/PGEcore) and specialist tools ([MOIRE](https://github.com/EPPIcenter/moire), [Dcifer](https://github.com/EPPIcenter/dcifer)). Microhaplotype data can be supplied as an allele table or a [PMO](https://plasmogenepi.github.io/PMO_Docs/).
 
-This pipeline implements methods that were developed and validated on *Plasmodium* data. They may be applicable to other eukaryotic pathogens, but in most cases they will need to be validated.
+This pipeline implements methods that were developed and validated on _Plasmodium_ data. They may be applicable to other eukaryotic pathogens, but in most cases they will need to be validated.
 
 ![nf-core/eupathpopgen metro map](assets/eupathpopgen_metromap.svg)
 
 1. Start from an allele table, or extract one from a PMO.
-2. Split by population. If no populations are set then all samples are analysed together. 
+2. Split by population. If no populations are set then all samples are analysed together.
 3. Generate the following estimates. Each can be skipped, but one must run:
-  i. **COI**. naive method ([PGEcore](https://github.com/PlasmoGenEpi/PGEcore)) and/or [MOIRE](https://github.com/EPPIcenter/moire) ([PGEcore wrapper](https://github.com/PlasmoGenEpi/PGEcore))
-  ii. **Allele frequencies** and **within-host relatedness** ([moire](https://github.com/EPPIcenter/moire))
-  iii. **Between-host relatedness** / **IBD** ([Dcifer](https://github.com/EPPIcenter/dcifer))
-  iv. **Per-target** allele and popgen summaries
-4. Generate output reports 
+   i. **COI**. naive method ([PGEcore](https://github.com/PlasmoGenEpi/PGEcore)) and/or [MOIRE](https://github.com/EPPIcenter/moire) ([PGEcore wrapper](https://github.com/PlasmoGenEpi/PGEcore))
+   ii. **Allele frequencies** and **within-host relatedness** ([moire](https://github.com/EPPIcenter/moire))
+   iii. **Between-host relatedness** / **IBD** ([Dcifer](https://github.com/EPPIcenter/dcifer))
+   iv. **Per-target** allele and popgen summaries
+4. Generate output reports
 
 ## Usage
 
@@ -43,7 +43,7 @@ This pipeline implements methods that were developed and validated on *Plasmodiu
 
 The pipeline accepts either a [Portable Microhaplotype Object (PMO)](https://plasmogenepi.github.io/PMO_Docs/) or an allele table. Optionally a population lookup table (`--population_assignment`) for multi-population runs.
 
-Now, you can run the pipeline using a PMO:
+You can run the pipeline using a PMO:
 
 ```bash
 nextflow run nf-core/eupathpopgen \
