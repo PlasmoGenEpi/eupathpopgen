@@ -21,48 +21,44 @@
 
 ## Introduction
 
-**nf-core/eupathpopgen** is a bioinformatics pipeline that ...
+**nf-core/eupathpopgen** estimates COI, allele frequencies, within-host relatedness, between-host IBD, and per-target summaries from **microhaplotype** data for eukaryotic pathogens (for example _Plasmodium_). Infections are often polyclonal, so the pipeline uses [PGEcore](https://github.com/PlasmoGenEpi/PGEcore) and specialist tools ([MOIRE](https://github.com/EPPIcenter/moire), [Dcifer](https://github.com/EPPIcenter/dcifer)). Microhaplotype data can be supplied as an allele table or a [PMO](https://plasmogenepi.github.io/PMO_Docs/).
 
-<!-- TODO nf-core:
-   Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
-   major pipeline sections and the types of output it produces. You're giving an overview to someone new
-   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
--->
+This pipeline implements methods that were developed and validated on _Plasmodium_ data. They may be applicable to other eukaryotic pathogens, but in most cases they will need to be validated.
 
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))2. Present QC for raw reads ([`MultiQC`](http://multiqc.info/))
+![nf-core/eupathpopgen metro map](assets/eupathpopgen_metromap.svg)
+
+1. Start from an allele table, or extract one from a PMO.
+2. Split by population. If no populations are set then all samples are analysed together.
+3. Generate the following estimates. Each can be skipped, but one must run:
+   i. **COI**. naive method ([PGEcore](https://github.com/PlasmoGenEpi/PGEcore)) and/or [MOIRE](https://github.com/EPPIcenter/moire) ([PGEcore wrapper](https://github.com/PlasmoGenEpi/PGEcore))
+   ii. **Allele frequencies** and **within-host relatedness** ([moire](https://github.com/EPPIcenter/moire))
+   iii. **Between-host relatedness** / **IBD** ([Dcifer](https://github.com/EPPIcenter/dcifer))
+   iv. **Per-target** allele and popgen summaries
+4. Generate output reports
 
 ## Usage
 
 > [!NOTE]
 > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
-<!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.
-     Explain what rows and columns represent. For instance (please edit as appropriate):
+The pipeline accepts either a [Portable Microhaplotype Object (PMO)](https://plasmogenepi.github.io/PMO_Docs/) or an allele table. Optionally a population lookup table (`--population_assignment`) for multi-population runs.
 
-First, prepare a samplesheet with your input data that looks as follows:
-
-`samplesheet.csv`:
-
-```csv
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-```
-
-Each row represents a fastq file (single-end) or a pair of fastq files (paired end).
-
--->
-
-Now, you can run the pipeline using:
-
-<!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->
+You can run the pipeline using a PMO:
 
 ```bash
 nextflow run nf-core/eupathpopgen \
    -profile <docker/singularity/.../institute> \
-   --input samplesheet.csv \
-   --outdir <OUTDIR>
+  --pmo pmo_file.json \
+  --outdir results
+```
+
+Or with an allele table:
+
+```bash
+nextflow run nf-core/eupathpopgen \
+  -profile <docker/singularity/.../institute> \
+  --allele_table alleles.tsv \
+  --outdir results
 ```
 
 > [!WARNING]
@@ -82,7 +78,9 @@ nf-core/eupathpopgen was originally written by Kathryn Murie.
 
 We thank the following people for their extensive assistance in the development of this pipeline:
 
-<!-- TODO nf-core: If applicable, make list of people who have also contributed -->
+- Alfred Hubbard
+
+A special thanks to everyone in the community who contributes to PGEcore and continues to do so.
 
 ## Contributions and Support
 
@@ -94,8 +92,6 @@ For further information or help, don't hesitate to get in touch on the [Slack `#
 
 <!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
 <!-- If you use nf-core/eupathpopgen for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
-
-<!-- TODO nf-core: Add bibliography of tools and data used in your pipeline -->
 
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 

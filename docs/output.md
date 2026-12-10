@@ -2,60 +2,54 @@
 
 ## Introduction
 
-This document describes the output produced by the pipeline. Most of the plots are taken from the MultiQC report, which summarises results at the end of the pipeline.
+The pipeline writes per-population estimate tables under `--outdir`. Each published estimate table starts with a `population` column. Single-population runs use `--population_label` (default `pop1`).
 
-The directories listed below will be created in the results directory after the pipeline has finished. All paths are relative to the top-level results directory.
+You get:
 
-<!-- TODO nf-core: Write this documentation describing your workflow's output -->
+- COI tables under `coi/` (summary, sample counts, and MOIRE effective COI when that method is requested)
+- Allele frequencies in `allele_freq_summary.tsv` (from MOIRE)
+- Within-host relatedness and between-host IBD under `relatedness/` (MOIRE and Dcifer)
+- Per-target allele counts and popgen summaries in `per_target_summary.tsv`
+- Tool tables that are not the processed summaries under `raw_outputs/`
 
-## Pipeline overview
+## Output layout
 
-The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:
+```
+outdir/
+├── coi/
+│   ├── coi_summary.tsv
+│   ├── sample_count_per_coi.tsv
+│   └── effective_coi_summary.tsv
+├── allele_freq_summary.tsv
+├── per_target_summary.tsv
+├── raw_outputs/
+│   ├── moire_coi_summary.tsv
+│   ├── convergence_summary.tsv
+│   └── he_summary.tsv
+├── relatedness/
+│   ├── within_host_summary.tsv
+│   └── between_host_summary.tsv
+├── unassigned_specimens.txt
+├── multiqc/
+└── pipeline_info/
+    └── pmo/
+```
 
-- [FastQC](#fastqc) - Raw read QC
-- [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
-- [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
+## Estimate tables
 
-### FastQC
+| File                                   | Contents                                                                                                                                                                                                                                                                                             | One row per                                                      |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `coi/coi_summary.tsv`                  | COI estimates. One method: `population`, `specimen_name`, `coi`. Several methods (for example `naive,moire`): wide `coi_<method>` columns such as `coi_naive` and `coi_moire`. For MOIRE, `coi` is the posterior mean. Omitted with `--skip_coi`.                                                    | Sample, within each `population`                                 |
+| `coi/sample_count_per_coi.tsv`         | Sample counts at each COI, kept long and distinguished by `coi_method`. MOIRE COI is rounded to the nearest integer. Omitted with `--skip_coi`.                                                                                                                                                      | COI method × COI value, within each `population`                 |
+| `coi/effective_coi_summary.tsv`        | MOIRE effective COI. Published only when `--coi_method` includes `moire` and COI is not skipped.                                                                                                                                                                                                     | Sample (`specimen_name`), within each `population`               |
+| `allele_freq_summary.tsv`              | Allele frequencies from MOIRE. Columns start `population`, `target_name`, `seq`, `freq`, then confidence intervals. Omitted with `--skip_allele_frequencies`.                                                                                                                                        | Target × allele (`target_name`, `seq`), within each `population` |
+| `relatedness/within_host_summary.tsv`  | Within-host relatedness from MOIRE. Omitted with `--skip_within_host_relatedness`.                                                                                                                                                                                                                   | Sample, within each `population`                                 |
+| `relatedness/between_host_summary.tsv` | Between-host IBD from Dcifer (`specimen_name_a`, `specimen_name_b`). Omitted with `--skip_between_host_relatedness`.                                                                                                                                                                                 | Sample pair, within each `population`                            |
+| `per_target_summary.tsv`               | Allele-count and popgen columns merged on `target_name`. When MOIRE runs, also includes `he` (posterior mean expected heterozygosity). Omitted with `--skip_per_target_summaries`.                                                                                                                   | Target (`target_name`), within each `population`                 |
+| `raw_outputs/moire_coi_summary.tsv`    | Full MOIRE COI posterior. Published only when `--coi_method` includes `moire`, not when MOIRE ran only for allele frequencies or within-host relatedness. Naive COI is not copied here; it matches `coi/coi_summary.tsv`.                                                                            | Sample, within each `population`                                 |
+| `raw_outputs/convergence_summary.tsv`  | MOIRE convergence. Same publish rule as `moire_coi_summary.tsv`.                                                                                                                                                                                                                                     | Run, within each `population`                                    |
+| `raw_outputs/he_summary.tsv`           | Full expected-heterozygosity table. Published under `raw_outputs/` when MOIRE ran.                                                                                                                                                                                                                   | Target, within each `population`                                 |
+| `unassigned_specimens.txt`             | Specimens in the allele table that are missing from the population lookup table (`--population_assignment` or `--pmo_population_fields`). Written only when at least one specimen is missing. Those specimens are excluded from population-level outputs, and the run logs a warning with the count. | Specimen                                                         |
+| `pipeline_info/pmo/`                   | Population lookup table extracted from the PMO when `--pmo_population_fields` is set. The extracted allele table is not published.                                                                                                                                                                   | —                                                                |
 
-<details markdown="1">
-<summary>Output files</summary>
-
-- `fastqc/`
-  - `*_fastqc.html`: FastQC report containing quality metrics.
-  - `*_fastqc.zip`: Zip archive containing the FastQC report, tab-delimited data file and plot images.
-
-</details>
-
-[FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/).
-
-### MultiQC
-
-<details markdown="1">
-<summary>Output files</summary>
-
-- `multiqc/`
-  - `multiqc_report.html`: a standalone HTML file that can be viewed in your web browser.
-  - `multiqc_data/`: directory containing parsed statistics from the different tools used in the pipeline.
-  - `multiqc_plots/`: directory containing static images from the report in various formats.
-
-</details>
-
-[MultiQC](http://multiqc.info) is a visualization tool that generates a single HTML report summarising all samples in your project. Most of the pipeline QC results are visualised in the report and further statistics are available in the report data directory.
-
-Results generated by MultiQC collate pipeline QC from supported tools e.g. FastQC. The pipeline has special steps which also allow the software versions to be reported in the MultiQC output for future traceability. For more information about how to use MultiQC reports, see <http://multiqc.info>.
-
-### Pipeline information
-
-<details markdown="1">
-<summary>Output files</summary>
-
-- `pipeline_info/`
-  - Reports generated by Nextflow: `execution_report.html`, `execution_timeline.html`, `execution_trace.txt` and `pipeline_dag.dot`/`pipeline_dag.svg`.
-  - Reports generated by the pipeline: `pipeline_report.html`, `pipeline_report.txt` and `software_versions.yml`. The `pipeline_report*` files will only be present if the `--email` / `--email_on_fail` parameter's are used when running the pipeline.
-  - Reformatted samplesheet files used as input to the pipeline: `samplesheet.valid.csv`.
-  - Parameters used by the pipeline run: `params.json`.
-
-</details>
-
-[Nextflow](https://docs.seqera.io/platform-cloud/reports/overview) provides excellent functionality for generating various reports relevant to the running and execution of the pipeline. This will allow you to troubleshoot errors with the running of the pipeline, and also provide you with other information such as launch commands, run times and resource usage.
+Skipping every estimate (`--skip_coi`, `--skip_allele_frequencies`, `--skip_within_host_relatedness`, `--skip_between_host_relatedness`, and `--skip_per_target_summaries`) is an error. `multiqc/` holds software versions, the parameter summary, and the methods description.
