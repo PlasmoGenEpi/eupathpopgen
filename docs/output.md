@@ -38,7 +38,7 @@ One method writes a `coi` column. Several methods write one `coi_<method>` colum
 
 The sample COIs are summarised by counting how many samples had each COI. [`count_samples_by_coi`](https://plasmogenepi.github.io/PGEcore/reference/count_samples_by_coi.html) rounds each COI to the nearest integer, including the MOIRE posterior mean, and records how many samples have each integer from 1 up to the maximum.
 
-When `--coi_method` includes `moire`, the pipeline also writes MOIRE effective COI. 
+When `--coi_method` includes `moire`, the pipeline also writes MOIRE effective COI.
 
 These files are omitted with `--skip_coi`.
 
@@ -46,9 +46,9 @@ These files are omitted with `--skip_coi`.
 <summary>Output files</summary>
 
 - `coi/`
-    - `coi_summary.tsv`: COI for every sample and population.
-    - `sample_count_per_coi.tsv`: Number and proportion of samples at each integer COI, with one block of rows per COI method.
-    - `effective_coi_summary.tsv`: MOIRE effective COI. Written only when `--coi_method` includes `moire`.
+  - `coi_summary.tsv`: COI for every sample and population.
+  - `sample_count_per_coi.tsv`: Number and proportion of samples at each integer COI, with one block of rows per COI method.
+  - `effective_coi_summary.tsv`: MOIRE effective COI. Written only when `--coi_method` includes `moire`.
 
 </details>
 
@@ -66,13 +66,13 @@ With more than one method the `coi` column is replaced by `coi_<method>` columns
 
 ### `sample_count_per_coi.tsv` columns
 
-| Column       | Description                                                                                        |
-| ------------ | -------------------------------------------------------------------------------------------------- |
-| `population` | Population label for this row.                                                                     |
-| `coi_method` | `naive` or `moire`.                                                                                |
-| `coi`        | Integer COI. MOIRE values are rounded to the nearest integer before counting.                      |
+| Column       | Description                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| `population` | Population label for this row.                                                              |
+| `coi_method` | `naive` or `moire`.                                                                         |
+| `coi`        | Integer COI. MOIRE values are rounded to the nearest integer before counting.               |
 | `n`          | Number of samples with this COI. Integer values from 1 to the maximum observed are included |
-| `proportion` | `n` divided by the number of samples in this population and method.                                |
+| `proportion` | `n` divided by the number of samples in this population and method.                         |
 
 ### `effective_coi_summary.tsv` columns
 
@@ -182,9 +182,9 @@ This file is omitted with `--skip_per_target_summaries`.
 | ---------------------- | ------------------------------------------------------------------------- |
 | `population`           | Population label for this row.                                            |
 | `target_name`          | Target (microhaplotype locus).                                            |
-| `total_allele_count`   | Number of unique allele-sample observations at this target.          |
-| `unique_allele_count`  | Number of distinct allele sequences at this target.                                      |
-| `allele_singlets`      | Number of allele sequences observed once at this target.                                 |
+| `total_allele_count`   | Number of unique allele-sample observations at this target.               |
+| `unique_allele_count`  | Number of distinct allele sequences at this target.                       |
+| `allele_singlets`      | Number of allele sequences observed once at this target.                  |
 | `nucleotide_diversity` | Nucleotide diversity. 0 when the target has one distinct sequence.        |
 | `segregating_sites`    | Number of segregating sites. 0 when the target has one distinct sequence. |
 | `tajima_d`             | Tajima's D. 0 when the target has one distinct sequence.                  |
