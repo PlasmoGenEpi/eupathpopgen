@@ -136,7 +136,7 @@ nextflow run nf-core/eupathpopgen \
 | `test_full`                                 | Allele table and population lookup table; MOIRE COI, allele frequencies, within-host and between-host relatedness, and per-target summaries (reduced MOIRE sampling) |
 | `docker` / `singularity` / `conda` / `wave` | Standard nf-core executors                                                                                                                                           |
 
-Selecting one of `docker`, `singularity`, `conda`, and `wave` choose how Nextflow runs each tool. `-profile plasmodium` applies the estimate defaults that have been validated on _Plasmodium_ data, those values are already the pipeline defaults, so there is no need to include the `plasmodium` profile with this version of the pipeline. 
+Selecting one of `docker`, `singularity`, `conda`, and `wave` choose how Nextflow runs each tool. `-profile plasmodium` applies the estimate defaults that have been validated on _Plasmodium_ data, those values are already the pipeline defaults, so there is no need to include the `plasmodium` profile with this version of the pipeline.
 
 `test`, `test_pmo`, and `test_full` are for checking that the pipeline is installed without needing to use your own data. They download a small public dataset, described under [Test data](#test-data). `test` starts from an allele table and `test_pmo` from a PMO; both run naive COI and per-target summaries. `test_full` also runs allele frequencies, within-host relatedness, and between-host relatedness, with reduced MOIRE sampling so the check stays short. Combine a test profile with an executor, for example `-profile test,docker`.
 
