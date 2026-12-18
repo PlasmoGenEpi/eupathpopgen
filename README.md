@@ -21,7 +21,7 @@
 
 ## Introduction
 
-**nf-core/eupathpopgen** estimates COI, allele frequencies, within-host relatedness, between-host IBD, and per-target summaries from **microhaplotype** data for eukaryotic pathogens (for example _Plasmodium_). Infections are often polyclonal, so the pipeline uses [PGEcore](https://github.com/PlasmoGenEpi/PGEcore) and specialist tools ([MOIRE](https://github.com/EPPIcenter/moire), [Dcifer](https://github.com/EPPIcenter/dcifer)). Microhaplotype data can be supplied as an allele table or a [PMO](https://plasmogenepi.github.io/PMO_Docs/).
+**nf-core/eupathpopgen** estimates COI, allele frequencies, within-host relatedness, between-host IBD, and per-target summaries from **microhaplotype** data for eukaryotic pathogens (for example _Plasmodium_). Estimates are calculated separately within each population. The pipeline does not currently generate any estimates between different populations. Infections are often polyclonal, so the pipeline uses [PGEcore](https://github.com/PlasmoGenEpi/PGEcore) and specialist tools ([MOIRE](https://github.com/EPPIcenter/moire), [Dcifer](https://github.com/EPPIcenter/dcifer)). Microhaplotype data can be supplied as an allele table or a [PMO](https://plasmogenepi.github.io/PMO_Docs/).
 
 This pipeline implements methods that were developed and validated on _Plasmodium_ data. They may be applicable to other eukaryotic pathogens, but in most cases they will need to be validated.
 

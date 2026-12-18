@@ -2,18 +2,45 @@
 
 ## Introduction
 
-Provide exactly one of:
+This page explains how to prepare the inputs and run the pipeline. For an overview of what the pipeline does, see the [introduction](https://nf-co.re/eupathpopgen). For what it produces, see the [output documentation](https://nf-co.re/eupathpopgen/output). Every parameter is listed in the [parameter documentation](https://nf-co.re/eupathpopgen/parameters).
 
-- `--allele_table` — PGEcore allele-table TSV
-- `--pmo` — [Portable Microhaplotype Object](https://plasmogenepi.github.io/PMO_Docs/) JSON (allele table extracted with pmotools)
+## Inputs overview
 
-Optional population lookup table via `--population_assignment` (a TSV of `specimen_name` and `population`), or (with `--pmo`) `--pmo_population_fields`. Without either, all samples are analysed as one group labelled by `--population_label` (default `pop1`).
+Required:
 
-![nf-core/eupathpopgen metro map](../assets/eupathpopgen_metromap.svg)
+- Microhaplotype calls, in one of two forms (provide exactly one):
+  - a [PMO file](#pmo-input), or
+  - an [allele table](#allele-table-input)
 
-## Allele table
+Optional:
 
-Required columns (see [PGEcore input-formats](https://plasmogenepi.github.io/PGEcore/articles/input-formats.html)):
+- [Population grouping](#population-grouping-optional), to generate estimates separately for each population group
+
+> **Terminology note: “population”**
+>
+> In this pipeline, **population** means a group of samples for which estimates are calculated separately.
+> Estimates are calculated within each group. The pipeline does not compare populations with each other.
+> See [Population grouping (optional)](#population-grouping-optional) for how to set populations via `--population_assignment`, `--pmo_population_fields`, or `--population_label`.
+> A population can represent any grouping level you care about, e.g. **country**, **health_facility**, **year**, or any combination.
+> If you don’t set any population parameters, the pipeline treats all samples as a single group (labelled by `--population_label`, default `pop1`).
+
+## PMO input
+
+The simplest way to run this pipeline is with a [Portable Microhaplotype Object (PMO)](https://plasmogenepi.github.io/PMO_Docs/) JSON file (`.json`). This allows populations to be defined from metadata already in the PMO. Generate a PMO using [this documentation](https://plasmogenepi.github.io/PMO_Docs/).
+
+For population grouping with PMO runs, see [Population grouping (optional)](#population-grouping-optional).
+
+The extracted population lookup table is published under `pipeline_info/pmo/` when `--pmo_population_fields` is set. The extracted allele table is not published.
+
+## Allele table Input
+
+If you are not using a PMO, you will need to create an allele table file that includes your genomic data. It has to be a tab-separated file with 4 columns, and a header row as shown in the examples below.
+
+```bash
+--allele_table '[path to allele table file]'
+```
+
+The columns are defined below
 
 | Column          | Description                                  |
 | --------------- | -------------------------------------------- |
@@ -22,56 +49,116 @@ Required columns (see [PGEcore input-formats](https://plasmogenepi.github.io/PGE
 | `seq`           | Allele sequence                              |
 | `reads`         | Read count (needed for naive COI and Dcifer) |
 
-## PMO input
+A final allele table may look something like the one below.
 
-```bash
-nextflow run nf-core/eupathpopgen \
-  -profile docker,plasmodium \
-  --pmo input.json \
-  --pmo_population_fields "collection_country,collection_date" \
-  --outdir results
+```tsv title="allele_table.tsv"
+specimen_name  target_name  seq reads
+specimen_1  target1 TTATTTTTTTTGTCAATAGATAAATGATCAATATTTTCTATATTTAATCTATCAAGTATTTTTATATATCTATTATTTCTTTCTTCGATGGAT 93
+specimen_1  target1 AATAAAGAAGAAGATAAATATGGAAAAAATGAAAAAAACGAAAAATATGACAAATATGACAAATATGAAAAATATGATAAATACAAAAAAGAT 708
+specimen_1  target2 TCATTCTTTTTTTAACTAAAACTATTCATCTCAAAAATATAAGATATTTTATATGACGAATGCCATTGTATTTTTTGTTACGTAAAAC  236
+specimen_2  target1 AATAAAGAAGAAGATAAATATGGAAAAAATGAAAAAAACGAAAAATATGACAAATATGACAAATATGAAAAATATGATAAATACAAAAAAGAT 733
+specimen_3  target1 AATAAAGAAGAAGATAAATATGGAAAAAATGAAAAAAACGAAAAATATGACAAATATGACAAATATGAAAAATATGATAAATACAAAAAAGAT 650
 ```
 
-- `--pmo_population_fields` — comma-separated specimen metadata fields joined into `population` labels
-- `--pmo_population_separator` — join string (default `_`)
-- `--population_assignment` — population lookup table (`specimen_name`, `population`). If set, overrides PMO-derived population labels
-- `--population_label` — single-population label when no lookup table is provided (default `pop1`)
+For population grouping with allele table runs, see [Population grouping (optional)](#population-grouping-optional).
 
-The extracted population lookup table is published under `pipeline_info/pmo/` when `--pmo_population_fields` is set. The extracted allele table is not published.
+## Population grouping (optional)
+
+These options are shared by PMO and allele-table runs. Use a lookup table, derive labels from PMO metadata, or omit both to treat all samples as a single group.
+
+### Single population (`--population_label`)
+
+If you do not set `--population_assignment` or `--pmo_population_fields`, all samples are analysed as one group labelled by `--population_label` (default: `pop1`).
+
+```bash
+--population_label '[label for this run]'
+```
+
+### Population assignment table (`--population_assignment`)
+
+To calculate estimates separately for several populations, provide a population lookup table. The file contains two columns: `specimen_name` (matching the `specimen_name` values in the allele table) and `population` (the label used in outputs). For a PMO, those `specimen_name` values are library sample names.
+
+```bash
+--population_assignment '[path to population assignment file]'
+```
+
+#### Full population assignment file
+
+A final population assignment file may look like this:
+
+```tsv title="population_assignment.tsv"
+specimen_name population
+specimen_1  pop1
+specimen_2  pop2
+specimen_3  pop2
+```
+
+### Derive populations from PMO metadata (`--pmo_population_fields`)
+
+When running with `--pmo`, you can build population labels from specimen metadata instead of supplying `--population_assignment`. Provide a comma-separated list of field names; values are joined with `--pmo_population_separator` (default: `_`) to make a population name for output tables.
+
+```bash
+--pmo_population_fields "collection_country,collection_date"
+--pmo_population_separator "_"
+```
+
+If both `--population_assignment` and `--pmo_population_fields` are set, `--population_assignment` is used and `--pmo_population_fields` is ignored. `--pmo_population_fields` is also ignored for allele-table input.
+
+Specimens in the allele table that are missing from the population lookup table are excluded from all estimates. They are listed in `unassigned_specimens.txt`, and the run logs a warning.
 
 ## Running the pipeline
 
+With a PMO:
+
 ```bash
 nextflow run nf-core/eupathpopgen \
-  -profile docker,plasmodium \
+  -profile docker \
+  --pmo input.json \
+  --outdir results
+```
+
+With an allele table:
+
+```bash
+nextflow run nf-core/eupathpopgen \
+  -profile docker \
   --allele_table alleles.tsv \
   --outdir results
 ```
 
 ### Profiles
 
-| Profile                                     | Purpose                                                                               |
-| ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `plasmodium`                                | Plasmodium-validated defaults (`--coi_method naive`, all relatedness/AF estimates on) |
-| `test`                                      | Shared drugres allele table from test-datasets; naive COI only                        |
-| `test_pmo`                                  | Shared drugres example PMO (+ `collection_country` population fields); naive COI only |
-| `test_full`                                 | Allele table + population lookup table; MOIRE COI + AF + relatedness (reduced MCMC)   |
-| `docker` / `singularity` / `conda` / `wave` | Standard nf-core executors                                                            |
+| Profile                                     | Purpose                                                                                                                                                              |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plasmodium`                                | Plasmodium-validated defaults (`--coi_method naive`, all relatedness/AF estimates on)                                                                                |
+| `test`                                      | Allele table from test-datasets; naive COI and per-target summaries                                                                                                  |
+| `test_pmo`                                  | Example PMO with `collection_country` population fields; naive COI and per-target summaries                                                                          |
+| `test_full`                                 | Allele table and population lookup table; MOIRE COI, allele frequencies, within-host and between-host relatedness, and per-target summaries (reduced MOIRE sampling) |
+| `docker` / `singularity` / `conda` / `wave` | Standard nf-core executors                                                                                                                                           |
 
-### Which estimates to run
+Selecting one of `docker`, `singularity`, `conda`, and `wave` choose how Nextflow runs each tool. `-profile plasmodium` applies the estimate defaults that have been validated on _Plasmodium_ data, those values are already the pipeline defaults, so there is no need to include the `plasmodium` profile with this version of the pipeline. 
 
-| Parameter                         | Meaning                                                                                                                                                   |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--coi_method`                    | Every listed method is run. Use `naive`, `moire`, or a comma-separated list such as `naive,moire` (one method writes `coi`, several write `coi_<method>`) |
-| `--naive_coi_method`              | `integer_method` or `quantile_method` when `--coi_method` includes `naive`                                                                                |
-| `--naive_coi_threshold`           | Integer index or quantile in \[0, 1]                                                                                                                      |
-| `--skip_coi`                      | Skip COI estimation                                                                                                                                       |
-| `--skip_allele_frequencies`       | Skip allele-frequency outputs (currently from MOIRE)                                                                                                      |
-| `--skip_within_host_relatedness`  | Skip within-host relatedness outputs (currently from MOIRE)                                                                                               |
-| `--skip_between_host_relatedness` | Skip between-host IBD outputs (currently from Dcifer)                                                                                                     |
-| `--skip_per_target_summaries`     | Skip per-target allele-count and popgen summaries                                                                                                         |
+`test`, `test_pmo`, and `test_full` are for checking that the pipeline is installed without needing to use your own data. They download a small public dataset, described under [Test data](#test-data). `test` starts from an allele table and `test_pmo` from a PMO; both run naive COI and per-target summaries. `test_full` also runs allele frequencies, within-host relatedness, and between-host relatedness, with reduced MOIRE sampling so the check stays short. Combine a test profile with an executor, for example `-profile test,docker`.
 
-Setting every estimate skip flag (`--skip_coi`, `--skip_allele_frequencies`, `--skip_within_host_relatedness`, `--skip_between_host_relatedness`, `--skip_per_target_summaries`) is an error.
+### Controlling estimates
+
+**Skipping an estimate.** Each estimate runs unless its skip flag is set. Skipping every estimate is an error.
+
+| Parameter                         | Skips                                        |
+| --------------------------------- | -------------------------------------------- |
+| `--skip_coi`                      | COI estimation                               |
+| `--skip_allele_frequencies`       | Allele-frequency outputs (from MOIRE)        |
+| `--skip_within_host_relatedness`  | Within-host relatedness outputs (from MOIRE) |
+| `--skip_between_host_relatedness` | Between-host IBD outputs (from Dcifer)       |
+| `--skip_per_target_summaries`     | Per-target allele-count and popgen summaries |
+
+**COI method.** Every listed method is run. Allele frequencies and within-host relatedness use MOIRE when they are not skipped. Between-host relatedness uses Dcifer.
+
+| Parameter               | Meaning                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `--coi_method`          | `naive`, `moire`, or a comma-separated list such as `naive,moire`. One method writes a `coi` column; several write `coi_<method>` |
+| `--naive_coi_method`    | `integer_method` or `quantile_method` when `--coi_method` includes `naive`                                                        |
+| `--naive_coi_threshold` | Integer index for `integer_method`, or a quantile in \[0, 1] for `quantile_method`                                                |
 
 MOIRE is invoked **at most once**. It runs when `--coi_method` includes `moire` (and COI is not skipped) and/or allele frequencies / within-host relatedness are requested. Skipped MOIRE-backed estimates are not published even if produced as intermediates.
 
