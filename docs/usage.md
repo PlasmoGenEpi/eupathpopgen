@@ -131,12 +131,15 @@ nextflow run nf-core/eupathpopgen \
 | Profile                                     | Purpose                                                                                                                                                              |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plasmodium`                                | Plasmodium-validated defaults (`--coi_method naive`, all relatedness/AF estimates on)                                                                                |
+| `light`                                     | Naive COI and per-target summaries; skips allele frequencies, within-host relatedness, and between-host relatedness                                                  |
 | `test`                                      | Allele table from test-datasets; naive COI and per-target summaries                                                                                                  |
 | `test_pmo`                                  | Example PMO with `collection_country` population fields; naive COI and per-target summaries                                                                          |
 | `test_full`                                 | Allele table and population lookup table; MOIRE COI, allele frequencies, within-host and between-host relatedness, and per-target summaries (reduced MOIRE sampling) |
 | `docker` / `singularity` / `conda` / `wave` | Standard nf-core executors                                                                                                                                           |
 
 Selecting one of `docker`, `singularity`, `conda`, and `wave` choose how Nextflow runs each tool. `-profile plasmodium` applies the estimate defaults that have been validated on _Plasmodium_ data, those values are already the pipeline defaults, so there is no need to include the `plasmodium` profile with this version of the pipeline.
+
+`-profile light` runs naive COI and per-target summaries on your own input. It sets `--coi_method naive` and skips allele frequencies, within-host relatedness, and between-host relatedness, so the more resource heavy tools (MOIRE and Dcifer) are not run. A command-line flag overrides the profile: `--coi_method moire` or `--skip_allele_frequencies false` turns that estimate back on. Combine it with an executor, for example `-profile light,docker`.
 
 `test`, `test_pmo`, and `test_full` are for checking that the pipeline is installed without needing to use your own data. They download a small public dataset, described under [Test data](#test-data). `test` starts from an allele table and `test_pmo` from a PMO; both run naive COI and per-target summaries. `test_full` also runs allele frequencies, within-host relatedness, and between-host relatedness, with reduced MOIRE sampling so the check stays short. Combine a test profile with an executor, for example `-profile test,docker`.
 
