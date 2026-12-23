@@ -64,6 +64,22 @@ nextflow_process {
         }
     }
 
+    test("Should fail when the table already has a population column") {
+
+        when {
+            process {
+                """
+                input[0] = ['popidx_001', file(params.pipelines_testdata_base_path + 'testdata/popidx_001.naive.coi_table.labeled.tsv', checkIfExists: true)]
+                input[1] = file(params.pipelines_testdata_base_path + 'testdata/population_index_lookup.tsv', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+        }
+    }
+
     test("Stub") {
 
         options "-stub"
