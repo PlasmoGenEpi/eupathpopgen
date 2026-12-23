@@ -38,7 +38,7 @@ if (is.null(args$population) || !nzchar(args$population)) {
 tbl <- read_tsv(args$table, show_col_types = FALSE, guess_max = 10000)
 
 if ("population" %in% colnames(tbl)) {
-    tbl <- tbl %>% select(-population)
+    stop("Input table already has a 'population' column", call. = FALSE)
 }
 
 tbl_with_pop <- tbl %>%
