@@ -14,8 +14,8 @@ tools:
 input:
   - pmo:
       type: file
-      description: PMO JSON file
-      pattern: "*.json"
+      description: PMO JSON file, plain or gzip-compressed
+      pattern: "*.{json,json.gz}"
   - population_fields:
       type: string
       description: Space-separated PMO metadata fields for population label

@@ -26,7 +26,7 @@ Optional:
 
 ## PMO input
 
-The simplest way to run this pipeline is with a [Portable Microhaplotype Object (PMO)](https://plasmogenepi.github.io/PMO_Docs/) JSON file (`.json`). This allows populations to be defined from metadata already in the PMO. Generate a PMO using [this documentation](https://plasmogenepi.github.io/PMO_Docs/).
+The simplest way to run this pipeline is with a [Portable Microhaplotype Object (PMO)](https://plasmogenepi.github.io/PMO_Docs/). The PMO can be supplied as plain JSON (`.json`) or gzip-compressed JSON (`.json.gz`). This allows populations to be defined from metadata already in the PMO. Generate a PMO using [this documentation](https://plasmogenepi.github.io/PMO_Docs/).
 
 For population grouping with PMO runs, see [Population grouping (optional)](#population-grouping-optional).
 
