@@ -183,7 +183,7 @@ def validateInputParameters() {
         error("Provide exactly one of `--pmo` or `--allele_table`, not both.")
     }
     if (!params.pmo && !params.allele_table) {
-        error("You must provide either `--pmo` (PMO JSON) or `--allele_table` (PGEcore allele table TSV).")
+        error("You must provide either `--pmo` (PMO JSON, `.json` or `.json.gz`) or `--allele_table` (PGEcore allele table TSV).")
     }
     if (params.pmo_population_fields && params.population_assignment) {
         log.warn "`--population_assignment` takes precedence; `--pmo_population_fields` will be ignored."

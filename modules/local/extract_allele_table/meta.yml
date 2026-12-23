@@ -14,8 +14,8 @@ tools:
 input:
   - pmo:
       type: file
-      description: PMO JSON file
-      pattern: "*.json"
+      description: PMO JSON file, plain or gzip-compressed
+      pattern: "*.{json,json.gz}"
 output:
   - allele_table:
       - allele_table.tsv:

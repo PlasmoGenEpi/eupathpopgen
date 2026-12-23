@@ -15,9 +15,9 @@
                     "type": "string",
                     "format": "file-path",
                     "exists": true,
-                    "pattern": "^\\S+\\.json$",
+                    "pattern": "^\\S+\\.json(\\.gz)?$",
                     "description": "Path to a Portable Microhaplotype Object (PMO) JSON file.",
-                    "help_text": "Mandatory if `--allele_table` is not set. The pipeline extracts an allele table (and optionally a population lookup table) with pmotools. See https://plasmogenepi.github.io/PMO_Docs/.",
+                    "help_text": "Mandatory if `--allele_table` is not set. Plain JSON (`.json`) or gzip-compressed JSON (`.json.gz`). The pipeline extracts an allele table (and optionally a population lookup table) with pmotools. See https://plasmogenepi.github.io/PMO_Docs/.",
                     "fa_icon": "fas fa-file-code"
                 },
                 "allele_table": {

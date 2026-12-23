@@ -25,7 +25,7 @@ process EXTRACT_ALLELE_TABLE {
         --file ${pmo} \
         --microhap_fields "reads" \
         --default_base_col_names specimen_name,target_name,seq \
-        --output allele_table
+        --output allele_table.tsv
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
